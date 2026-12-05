@@ -33,11 +33,14 @@ final class link {
     /** base64url characters of the key hash in the secret */
     public const KEY_HASH_LENGTH = 22;
 
+    /** Ends the random part of a quantum-safe room's secret; must match QUANTUM_SECRET_MARK */
+    public const QUANTUM_MARK = '.q';
+
     /** The official instance */
     public const DEFAULT_INSTANCE = 'https://brie.fi/ng/';
 
     /** The official instance for larger groups: every room through a media server, still end-to-end encrypted */
-    public const GROUP_INSTANCE = 'https://group.brie.fi/';
+    public const GROUP_INSTANCE = 'https://group.brie.fi/ng/';
 
     /** `ref` of this plugin's links: Briefing counts joins per source and day, nothing else */
     public const REF = 'moodle';
@@ -135,11 +138,26 @@ final class link {
      * A new room secret, bound to a moderator key if its hash is given.
      *
      * @param string|null $keyhash
+     * @param bool $quantum a quantum-safe room: the mark `.q` after the random part
      * @return string
      */
-    public static function new_secret(?string $keyhash = null): string {
-        $base = self::b64url(random_bytes(16));
+    public static function new_secret(?string $keyhash = null, bool $quantum = false): string {
+        $base = self::b64url(random_bytes(32));
+        if ($quantum) {
+            $base .= self::QUANTUM_MARK;
+        }
         return $keyhash ? "{$base}.m{$keyhash}" : $base;
+    }
+
+    /**
+     * Whether a secret is the one of a quantum-safe room, moderated or not.
+     *
+     * @param string $secret
+     * @return bool
+     */
+    public static function is_quantum(string $secret): bool {
+        $base = preg_replace('/\.m[\w-]{' . self::KEY_HASH_LENGTH . '}$/', '', $secret);
+        return strlen($base) > strlen(self::QUANTUM_MARK) && substr($base, -strlen(self::QUANTUM_MARK)) === self::QUANTUM_MARK;
     }
 
     /**
@@ -188,10 +206,11 @@ final class link {
      * @param string|null $moderatorkey only for the moderator link
      * @param string $mode 'video' or 'chat'
      * @param string|null $ref where the link comes from, `?ref=` before the fragment (Briefing counts it per day)
+     * @param string|null $color accent color as hex (`#0082c9`), `?color=` for Briefing's themes plugin
      * @return string
      */
     public static function url(string $instance, string $room, string $secret, ?string $moderatorkey = null,
-            string $mode = 'video', ?string $ref = null): string {
+            string $mode = 'video', ?string $ref = null, ?string $color = null): string {
         $fragment = rawurlencode($secret);
         if ($moderatorkey) {
             $fragment .= '&mk=' . $moderatorkey;
@@ -199,7 +218,16 @@ final class link {
         if ($mode === 'chat') {
             $fragment .= '&m=chat';
         }
-        $query = $ref ? '?ref=' . rawurlencode($ref) : '';
+        $params = [];
+        if ($ref) {
+            $params[] = 'ref=' . rawurlencode($ref);
+        }
+        // Accent color of the room (themes plugin), hex without `#`; anything else is left out
+        $hex = strtolower(ltrim(trim((string) $color), '#'));
+        if (preg_match('/^[0-9a-f]{6}$/', $hex)) {
+            $params[] = 'color=' . $hex;
+        }
+        $query = $params ? '?' . implode('&', $params) : '';
         return $instance . rawurlencode($room) . $query . '#' . $fragment;
     }
 }

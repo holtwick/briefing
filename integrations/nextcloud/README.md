@@ -2,12 +2,13 @@
 
 Briefing video rooms in Nextcloud: an entry in the app menu lists one's rooms and those shared with one's groups.
 
-- **Create a room** with a name, optionally shared with one of one's groups, moderated by default, as video call or chat.
+- **Create a room** with a name, optionally shared with one of one's groups, moderated by default, as video call or chat, optionally quantum-safe (extra encryption of audio and video, current browsers only).
 - **The owner** opens a moderated room as moderator and copies the link for guests; **group members** see the room in their list and join as participants.
-- **Instance**: Administration settings > Additional settings > Briefing. Empty means `https://brie.fi/ng/`; otherwise the URL of an own Briefing installation including its room path. The setting points to `https://group.brie.fi/` for larger groups (every room through a media server, `GROUP_INSTANCE`).
+- **Service**: Administration settings > Briefing (own section, `Settings\AdminSection`). Three services as cards: Standard `https://brie.fi/ng/`, Group calls `https://group.brie.fi/ng/` (every room through a media server, `GROUP_INSTANCE`) and an own installation, whose URL may be typed without `https://` or the trailing slash. The admin picks the default for new rooms and whether users pick the service per room (default yes); the room form then shows the same cards. Each room stores its service key (column `service`, since 1.1.0), never the URL, so changing the default does not move it; rooms from before 1.1.0 have none and follow the default. App config: `service`, `instance` (the own URL; up to 1.0.1 the one instance of all rooms, read by `Services::defaultOf()` so the old setting is kept), `choice`. Logic in `lib/Service/Services.php`.
+- **Room color**: in the same section, the accent color the links carry as `?color=` (see the link format in [../README.md](../README.md#link-format)): Nextcloud's theme color (default; `OCP\Defaults::getColorPrimary()`, else the theming app's `primary_color`, else Nextcloud's blue `#00679e`), an own color, or none (Briefing's blue). App config `color`: '' / `#rrggbb` / `none`. Needs Briefing's `themes` plugin on the instance; others ignore it.
 - Rooms of a deleted user are deleted with them.
 
-The app stores per room only name, owner, group and the link parts (room name, secret, moderator key), and talks to no Briefing server; the link opens in the user's browser. Links carry `?ref=nextcloud`, so Briefing's statistics can count joins through Nextcloud per day. How and why: [../README.md](../README.md).
+The app stores per room only name, owner, group, service and the link parts (room name, secret, moderator key), and talks to no Briefing server; the link opens in the user's browser. Links carry `?ref=nextcloud`, so Briefing's statistics can count joins through Nextcloud per day, and by default `&color=` with Nextcloud's theme color. How and why: [../README.md](../README.md).
 
 ## Install
 
@@ -17,9 +18,14 @@ Copy the folder `briefing/` to `<nextcloud>/apps/briefing` (or `custom_apps/`), 
 
 Published on [apps.nextcloud.com](https://apps.nextcloud.com) as app id `briefing` ([developer docs](https://nextcloudappstore.readthedocs.io/en/latest/developer.html)). Certificate and key live outside the repo in `~/.nextcloud/certificates/briefing.{key,crt}`; the key signs every release and cannot be replaced without revoking the certificate.
 
+**A released archive is never rebuilt.** The store keeps the signature of the archive it got and every instance downloads that archive from the registered URL; a repacked one (other timestamps, other gzip bytes, same content) fails everywhere with "App with id briefing has invalid signature". That happened to 1.0.1: each `publish.sh` run until 2026-11-27 repacked and re-signed it into the public repo; the archive the store signed was restored from git history (commit `58acce1` of holtwick/briefing).
+
 1. Raise `<version>` in `briefing/appinfo/info.xml` and add the matching `## <version>` section to `briefing/CHANGELOG.md` (Keep a Changelog; the store reads it). Keep `<nextcloud max-version>` at the newest Nextcloud the app was tried on (see "New Nextcloud version").
-2. `pnpm briefing:integrations:publish` (`../publish.sh`) runs `./release.sh`, which writes `dist/briefing-<version>.tar.gz` (single top folder `briefing/`, no `.git`) and signs it (another key path: `BRIEFING_NEXTCLOUD_KEY`). It then copies `integrations/` into the public checkout of holtwick/briefing (`BRIEFING_PUBLIC_REPO`, default `~/work/github-briefing`), with the archive under `nextcloud/releases/` and the screenshots, without the screenshot tooling. It commits and pushes nothing.
-3. In that checkout commit and push to `master`, then add the release at https://apps.nextcloud.com/developer/apps/releases/new with the download URL and signature the script printed (`https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/releases/briefing-<version>.tar.gz`).
+2. `pnpm briefing:integrations:publish` (`../publish.sh`) copies `integrations/` into the public checkout of holtwick/briefing (`BRIEFING_PUBLIC_REPO`, default `~/work/github-briefing`), with the screenshots and without the screenshot tooling. Only if that checkout has no `nextcloud/releases/briefing-<version>.tar.gz` yet, it runs `./release.sh` once: it writes `dist/briefing-<version>.tar.gz` (single top folder `briefing/`, no `.git`) and its signature `.tar.gz.sig` (another key path: `BRIEFING_NEXTCLOUD_KEY`), checks it against `briefing.crt`, and refuses a version already packed in `dist/` or in the checkout. Archives already in `releases/` are never touched, and every one with a `.sig` must still match it, otherwise the script stops. So publishing Moodle or MCP changes leaves the Nextcloud release alone. It commits and pushes nothing.
+3. In that checkout commit and push to `master`. For a new version add the release at https://apps.nextcloud.com/developer/apps/releases/new with the download URL and signature the script printed (`https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/releases/briefing-<version>.tar.gz`).
+4. `./check-store.sh [platform]` (default `35.0.0`) checks what every instance sees: it reads the release from the store API, downloads the archive from the registered URL and verifies it against the store's signature and certificate. Run it after every push to the public repo.
+
+`briefing.crt` is the app's public certificate (the one the store holds); `./verify.sh <archive>...` checks archives against their `.sig` with it. Signatures exist from 1.0.1 on.
 
 ### Status (2026-11-17)
 
@@ -28,7 +34,7 @@ Published on [apps.nextcloud.com](https://apps.nextcloud.com) as app id `briefin
 - [x] CSR (`CN=briefing`) submitted as pull request to nextcloud/app-certificate-requests.
 - [x] Certificate received (PR merged 2026-11-05), saved as `~/.nextcloud/certificates/briefing.crt`.
 - [x] App registered at https://apps.nextcloud.com/developer/apps/new.
-- [x] Screenshots, see below (no shot of the admin setting: one field, the description covers it).
+- [x] Screenshots, see below (since 1.1.0 with a shot of the admin section).
 - [x] 0.1.0 released with screenshots on about.brie.fi; the store showed none ("File not found" from its image cache `usercontent.apps.nextcloud.com`, which fetches screenshots only when it reads a release).
 - [x] 1.0.0: screenshots and archive from raw.githubusercontent.com (via `publish.sh`), links to the project site with `?ref=nextcloud`.
 - [ ] Optional: `<repository>` once the source is public.
@@ -42,7 +48,7 @@ PNGs of 1600x900 in [screenshots/](screenshots/), outside `briefing/` so they st
 
 - `1-hero.png`: title image in the look of Briefing's share previews, rendered from [hero.html](screenshots/hero.html) by `node screenshots/shot.cjs --hero`. The claim stands apart from the faces: the demo photos are under the Unsplash License, which needs no credit but forbids making the people shown appear to endorse anything - no quotes, no speech bubbles.
 - `2-call.png` (and `2-call-moderator.png` with the people list): a moderated room with six demo participants. Start a dev server with the demo plugin (`APP__PLUGINS_ON=demo pnpm --filter @briefing/app test:e2e:server`), then `SWAP=02=09:Ingrid TAB=none node screenshots/shot.cjs` (without `TAB=none` the sidebar opens on the people list). The own camera is the demo photo `08` (Sophie), `SWAP` puts photo `09` in place of `02` for this shot only, since the two look alike. Rerender `1-hero.png` afterwards, it embeds `2-call.png`.
-- `3-nextcloud.png`: the room list in Nextcloud, taken by hand in Firefox's responsive design mode at 1200x675 with DPR 2 (below about 1024 px Nextcloud switches to its mobile layout) and scaled down with `sips -z 900 1600`.
+- `3-nextcloud.png` and `4-admin.png`: the room list with the form for a new room, and the section Administration settings > Briefing. Both come from [nextcloud.cjs](screenshots/nextcloud.cjs), which drives a Nextcloud that has the app enabled and an admin who is a member of the groups Marketing and Education. `BASE=https://cloud.example.org node screenshots/nextcloud.cjs --login` opens a browser window for the login by hand and keeps the session in `/tmp/briefing-nextcloud-state.json` (another path: `STATE`). `--setup` then sets the admin setting to Standard with the service choice on and the theme color, deletes all rooms of that account, creates the two demo rooms and takes both shots; without an argument it only takes the shots. The viewport is 1472x828 at a device scale of 1600/1472, which gives 1600x900 without scaling afterwards (below about 1024 px Nextcloud switches to its mobile layout). Use a test instance, since `--setup` deletes rooms.
 
 ### New Nextcloud version
 

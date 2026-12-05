@@ -26,6 +26,7 @@ require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/completionlib.php');
 
 use mod_briefing\local\link;
+use mod_briefing\local\services;
 
 $id = required_param('id', PARAM_INT);
 $cm = get_coursemodule_from_id('briefing', $id, 0, false, MUST_EXIST);
@@ -50,11 +51,12 @@ $PAGE->set_title(format_string($briefing->name));
 $PAGE->set_heading(format_string($course->fullname));
 $PAGE->set_context($context);
 
-$instance = link::instance(get_config('mod_briefing', 'instance'));
+$instance = services::url($briefing->service ?? null);
+$color = services::room_color();
 $moderator = !empty($briefing->moderatorkey) && has_capability('mod/briefing:moderate', $context);
-$participanturl = link::url($instance, $briefing->room, $briefing->secret, null, $briefing->roommode, link::REF);
+$participanturl = link::url($instance, $briefing->room, $briefing->secret, null, $briefing->roommode, link::REF, $color);
 $joinurl = $moderator
-    ? link::url($instance, $briefing->room, $briefing->secret, $briefing->moderatorkey, $briefing->roommode, link::REF)
+    ? link::url($instance, $briefing->room, $briefing->secret, $briefing->moderatorkey, $briefing->roommode, link::REF, $color)
     : $participanturl;
 
 echo $OUTPUT->header();
@@ -68,6 +70,7 @@ echo html_writer::div(
     ]),
     'mb-3'
 );
+echo html_writer::tag('p', s(get_string('openson', 'mod_briefing', services::host($instance))), ['class' => 'text-muted small']);
 
 if ($moderator) {
     echo $OUTPUT->notification(get_string('moderatorhint', 'mod_briefing'), \core\output\notification::NOTIFY_INFO, false);

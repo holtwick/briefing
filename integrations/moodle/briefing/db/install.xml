@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="mod/briefing/db" VERSION="20261031" COMMENT="XMLDB file for Moodle mod/briefing"
+<XMLDB PATH="mod/briefing/db" VERSION="20261204" COMMENT="XMLDB file for Moodle mod/briefing"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
@@ -13,6 +13,7 @@
         <FIELD NAME="introformat" TYPE="int" LENGTH="4" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
         <FIELD NAME="moderated" TYPE="int" LENGTH="1" NOTNULL="true" DEFAULT="1" SEQUENCE="false" COMMENT="1 = moderated room with a moderator key"/>
         <FIELD NAME="roommode" TYPE="char" LENGTH="10" NOTNULL="true" DEFAULT="video" SEQUENCE="false" COMMENT="video or chat"/>
+        <FIELD NAME="service" TYPE="char" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="standard, group or custom (see local\services); null = the site default"/>
         <FIELD NAME="room" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Room name, the path of the link"/>
         <FIELD NAME="secret" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false" COMMENT="Room secret, the fragment of the link"/>
         <FIELD NAME="moderatorkey" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Exported moderator key, only in moderated rooms"/>

@@ -28,6 +28,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setMode(string $mode)
  * @method string|null getGroupId()
  * @method void setGroupId(?string $groupId)
+ * @method string|null getService()
+ * @method void setService(?string $service)
  * @method int getCreatedAt()
  * @method void setCreatedAt(int $time)
  */
@@ -39,6 +41,8 @@ class Room extends Entity {
 	protected $moderatorKey;
 	protected $mode;
 	protected $groupId;
+	/** Services key (standard, group, custom); null for rooms from before 1.1.0: the default */
+	protected $service;
 	protected $createdAt;
 
 	public function __construct() {

@@ -3,7 +3,7 @@
 //   node shot.cjs      renders hero.html to 1-hero.png
 //
 // 2-call.png is the room shot of the Nextcloud listing (../../nextcloud/screenshots),
-// 3-activity.png a screenshot of the activity page on a test Moodle.
+// the shots inside Moodle (3-activity.png and following) come from moodle.cjs.
 const { resolve } = require('node:path')
 const { pathToFileURL } = require('node:url')
 const { chromium } = require(resolve(__dirname, '../../../app/node_modules/@playwright/test'))

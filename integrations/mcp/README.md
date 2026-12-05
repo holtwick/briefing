@@ -10,11 +10,11 @@ The assistant creates the room with this server and writes the invitation with t
 
 A Briefing room exists only as its link, so whoever makes the link makes the room. This server makes it **on your computer**: nothing is registered anywhere, and the server talks to no Briefing server and to nobody else.
 
-| What                      | Goes to the assistant (and its AI provider) | Stays on your computer |
-| ------------------------- | ------------------------------------------- | ---------------------- |
-| Participant link          | yes, for invitations - unless you switch it off | also |
-| Moderator link (with key) | **never**                                   | yes, opened in your browser or put on your clipboard on request |
-| Room title                | yes, you gave it to the assistant           | yes, never part of the link |
+| What                      | Goes to the assistant (and its AI provider)     | Stays on your computer                                          |
+| ------------------------- | ----------------------------------------------- | --------------------------------------------------------------- |
+| Participant link          | yes, for invitations - unless you switch it off | also                                                            |
+| Moderator link (with key) | **never**                                       | yes, opened in your browser or put on your clipboard on request |
+| Room title                | yes, you gave it to the assistant               | yes, never part of the link                                     |
 
 - The participant link is the one you would send to your guests anyway; with **Let Claude see the participant link** off (`BRIEFING_SHARE_LINKS=false`), links only go to your clipboard and your browser, and the assistant cannot write them into invitations.
 - The moderator link is not part of any tool result. `open_room` hands it to your default browser, which stores the moderator key on first opening; `copy_room_link` with `as: "moderator"` puts it on the clipboard.
@@ -24,14 +24,14 @@ A Briefing room exists only as its link, so whoever makes the link makes the roo
 
 ## Tools
 
-| Tool             | Does                                                                     |
-| ---------------- | ------------------------------------------------------------------------ |
-| `create_room`    | New room: `title` (local only), `moderated` (default `true`), `mode` (`video` default, `chat`) |
-| `list_rooms`     | The rooms made on this computer, newest first                            |
-| `get_room_link`  | The participant link of a room                                           |
-| `open_room`      | Opens the room in the default browser, as moderator by default           |
-| `copy_room_link` | Participant (default) or moderator link to the clipboard                 |
-| `forget_room`    | Removes a room from the list; its links keep working                     |
+| Tool             | Does                                                                                           |
+| ---------------- | ---------------------------------------------------------------------------------------------- |
+| `create_room`    | New room: `title` (local only), `moderated` (default `true`), `quantumSafe` (default `false`), `mode` (`video` default, `chat`) |
+| `list_rooms`     | The rooms made on this computer, newest first                                                  |
+| `get_room_link`  | The participant link of a room                                                                 |
+| `open_room`      | Opens the room in the default browser, as moderator by default                                 |
+| `copy_room_link` | Participant (default) or moderator link to the clipboard                                       |
+| `forget_room`    | Removes a room from the list; its links keep working                                           |
 
 ## Install
 
@@ -55,13 +55,13 @@ claude mcp add briefing -- npx -y briefing-video-chat-mcp
 }
 ```
 
-| Environment            | Default                    |                                                   |
-| ---------------------- | -------------------------- | ------------------------------------------------- |
-| `BRIEFING_INSTANCE`    | `https://brie.fi/ng/`      | Your own Briefing; https only (http for localhost) |
-| `BRIEFING_SHARE_LINKS` | `true`                     | `false`: no link in any tool result               |
-| `BRIEFING_MCP_DATA`    | platform app data folder   | Folder for `rooms.json`                           |
+| Environment            | Default                  |                                                    |
+| ---------------------- | ------------------------ | -------------------------------------------------- |
+| `BRIEFING_INSTANCE`    | `https://brie.fi/ng/`    | Your own Briefing; https only (http for localhost) |
+| `BRIEFING_SHARE_LINKS` | `true`                   | `false`: no link in any tool result                |
+| `BRIEFING_MCP_DATA`    | platform app data folder | Folder for `rooms.json`                            |
 
-Moderated rooms need Briefing's `moderation` plugin (full edition, on brie.fi). On a basic edition the moderator link opens the room as a plain participant.
+Moderated rooms need Briefing's `moderation` plugin (full edition, on brie.fi). On a basic edition the moderator link opens the room as a plain participant. Quantum-safe rooms (`quantumSafe`) need the `quantum` plugin (full edition, on brie.fi); without it the room does not open. Only current browsers can join them (Chrome, Edge, Safari, Firefox from version 128).
 
 ## Development
 

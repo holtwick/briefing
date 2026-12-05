@@ -1,0 +1,103 @@
+/* Service choice as cards: the admin setting (setting_service) and the activity form (#fgroup_id_servicegroup). */
+
+.briefing-services {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: .5rem;
+    max-width: 52rem;
+}
+
+/* Radio, card and URL field become cells of the grid; the field takes a whole row. */
+.briefing-services__item {
+    display: contents;
+}
+
+.briefing-services__radio {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+}
+
+.briefing-services__card,
+#fgroup_id_servicegroup label.form-check-inline {
+    display: flex;
+    flex-direction: column;
+    gap: .125rem;
+    margin: 0;
+    padding: .75rem;
+    border: 2px solid var(--bs-border-color, #dee2e6);
+    border-radius: .5rem;
+    cursor: pointer;
+    line-height: 1.4;
+}
+
+.briefing-services__card:hover,
+#fgroup_id_servicegroup label.form-check-inline:hover {
+    background-color: rgba(0, 0, 0, .03);
+}
+
+.briefing-services__radio:checked + .briefing-services__card {
+    border-color: var(--bs-primary, var(--primary, #0f6cbf));
+    background-color: rgba(15, 108, 191, .08);
+}
+
+.briefing-services__radio:focus-visible + .briefing-services__card {
+    outline: 2px solid var(--bs-primary, #0f6cbf);
+    outline-offset: 2px;
+}
+
+.briefing-services__body,
+.briefing-services__body > span {
+    display: block;
+}
+
+.briefing-services__host {
+    font-family: var(--bs-font-monospace, monospace);
+    font-size: .9em;
+}
+
+.briefing-services__text {
+    color: var(--bs-secondary-color, #6c757d);
+}
+
+.briefing-services__url {
+    grid-column: 1 / -1;
+}
+
+.briefing-services__url input {
+    max-width: 40rem;
+}
+
+.briefing-services__radio:not(:checked) ~ .briefing-services__url {
+    display: none;
+}
+
+/* In the activity form the radio stays visible, at the top of its card. The cards
+   are columns of equal width and height; !important because the form gives their
+   wrapper Bootstrap's .d-flex and .align-items-center, which are !important too. */
+#fgroup_id_servicegroup fieldset > div {
+    display: grid !important; /* stylelint-disable-line declaration-no-important */
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    align-items: stretch !important; /* stylelint-disable-line declaration-no-important */
+    gap: .5rem;
+}
+
+#fgroup_id_servicegroup label.form-check-inline {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: .5rem;
+}
+
+#fgroup_id_servicegroup label.form-check-inline input {
+    margin-top: .3rem;
+}
+
+/* The test room button in the site settings, well apart from "Save changes" below it. */
+.briefing-test {
+    margin-bottom: 3rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--bs-border-color, #dee2e6);
+}

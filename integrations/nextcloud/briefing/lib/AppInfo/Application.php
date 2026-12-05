@@ -19,8 +19,17 @@ use OCP\User\Events\UserDeletedEvent;
 class Application extends App implements IBootstrap {
 	public const APP_ID = 'briefing';
 
-	/** App config key of the Briefing instance URL; empty = the official instance */
+	/** App config key of the own Briefing installation's URL (before 1.1.0: of the one instance, empty = official), see Services */
 	public const CONFIG_INSTANCE = 'instance';
+
+	/** App config key of the default service for new rooms, see Services */
+	public const CONFIG_SERVICE = 'service';
+
+	/** App config key, `no` when users may not pick the service per room */
+	public const CONFIG_CHOICE = 'choice';
+
+	/** App config key of the rooms' accent color: '' = Nextcloud's theme color, `none`, or `#rrggbb`; see Services */
+	public const CONFIG_COLOR = 'color';
 
 	public function __construct() {
 		parent::__construct(self::APP_ID);

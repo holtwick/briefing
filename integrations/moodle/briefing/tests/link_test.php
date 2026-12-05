@@ -44,8 +44,15 @@ final class link_test extends \basic_testcase {
         $this->assertMatchesRegularExpression('/^[\w-]{128}$/', $key['key']);
         $this->assertSame($key['hash'], link::key_hash_of($key['key']));
         $secret = link::new_secret($key['hash']);
-        $this->assertMatchesRegularExpression('/^[\w-]{22}\.m[\w-]{22}$/', $secret);
+        $this->assertMatchesRegularExpression('/^[\w-]{43}\.m[\w-]{22}$/', $secret);
         $this->assertStringEndsWith('.m' . $key['hash'], $secret);
+        $this->assertFalse(link::is_quantum($secret));
+        // A quantum-safe room: the mark ends the random part, before the key hash.
+        $quantum = link::new_secret($key['hash'], true);
+        $this->assertMatchesRegularExpression('/^[\w-]{43}\.q\.m[\w-]{22}$/', $quantum);
+        $this->assertTrue(link::is_quantum($quantum));
+        $this->assertTrue(link::is_quantum(link::new_secret(null, true)));
+        $this->assertFalse(link::is_quantum(link::new_secret()));
     }
 
     public function test_urls(): void {

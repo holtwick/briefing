@@ -12,7 +12,10 @@ async function setup() {
     instance: 'https://brie.fi/ng/',
     shareLinks: true,
     store: createRoomStore(join(dir, 'rooms.json')),
-    system: { openUrl: async () => {}, copyText: async () => {} },
+    system: {
+      openUrl: async () => {},
+      copyText: async () => {},
+    },
   })
   return createMcpHandler(tools)
 }
@@ -24,7 +27,11 @@ async function call(mcp: Awaited<ReturnType<typeof setup>>, method: string, para
 describe('mcp server', () => {
   it('initializes with the client version or the newest', async () => {
     const mcp = await setup()
-    const a = await call(mcp, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } })
+    const a = await call(mcp, 'initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 't', version: '1' },
+    })
     expect(a.result.protocolVersion).toBe('2025-06-18')
     expect(a.result.capabilities.tools).toBeTruthy()
     expect(a.result.serverInfo.name).toBe('briefing')
@@ -42,7 +49,10 @@ describe('mcp server', () => {
     const mcp = await setup()
     const list = await call(mcp, 'tools/list')
     expect(list.result.tools.map((t: any) => t.name)).toContain('create_room')
-    const created = await call(mcp, 'tools/call', { name: 'create_room', arguments: { title: 'x' } })
+    const created = await call(mcp, 'tools/call', {
+      name: 'create_room',
+      arguments: { title: 'x' },
+    })
     expect(created.result.isError).toBeFalsy()
     expect(created.result.content[0].type).toBe('text')
     const listed = await call(mcp, 'tools/call', { name: 'list_rooms', arguments: {} })
