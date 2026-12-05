@@ -1,6 +1,6 @@
 import type { RoomStore, StoredRoom } from './store'
 import type { SystemActions } from './system'
-import { newExportedModeratorKey, newLinkSecret, roomLinkUrl, roomNameFromTitle } from '@briefing/sdk/room-link'
+import { isQuantumSecret, newExportedModeratorKey, newLinkSecret, roomLinkUrl, roomNameFromTitle } from '@briefing/sdk/room-link'
 
 /**
  * The tools the assistant sees. What it may learn is the participant link,
@@ -67,6 +67,11 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
           default: true,
           description: 'With a moderator who admits guests and manages the room (default). Without, everybody with the link is equal.',
         },
+        quantumSafe: {
+          type: 'boolean',
+          default: false,
+          description: 'A quantum-safe room: audio and video get an extra encryption that also withstands future quantum computers. Only current browsers can join, and the Briefing instance has to offer it (brie.fi does). Only when the user asks for it.',
+        },
         mode: {
           type: 'string',
           enum: ['video', 'chat'],
@@ -76,21 +81,44 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       },
       additionalProperties: false,
     },
-    annotations: { title: 'Create a Briefing room', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    annotations: {
+      title: 'Create a Briefing room',
+      readOnlyHint: false,
+      destructiveHint: false,
+      idempotentHint: false,
+      openWorldHint: false,
+    },
   },
   {
     name: 'list_rooms',
     title: 'List Briefing rooms',
     description: 'List the Briefing rooms made on this computer, newest first, with their room ids, titles and (if allowed by the user\'s settings) participant links.',
     inputSchema: { type: 'object', properties: {}, additionalProperties: false },
-    annotations: { title: 'List Briefing rooms', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: {
+      title: 'List Briefing rooms',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
   {
     name: 'get_room_link',
     title: 'Get the participant link',
     description: 'The participant link of a room, to invite more people (for example in an email or a calendar event). Only available if the user allows links in the assistant; otherwise use copy_room_link.',
-    inputSchema: { type: 'object', properties: { room: ROOM_ARG }, required: ['room'], additionalProperties: false },
-    annotations: { title: 'Get the participant link', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: {
+      type: 'object',
+      properties: { room: ROOM_ARG },
+      required: ['room'],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Get the participant link',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
   {
     name: 'open_room',
@@ -100,12 +128,22 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       type: 'object',
       properties: {
         room: ROOM_ARG,
-        as: { type: 'string', enum: ['moderator', 'participant'], description: 'Default: moderator for moderated rooms' },
+        as: {
+          type: 'string',
+          enum: ['moderator', 'participant'],
+          description: 'Default: moderator for moderated rooms',
+        },
       },
       required: ['room'],
       additionalProperties: false,
     },
-    annotations: { title: 'Join a Briefing room', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: {
+      title: 'Join a Briefing room',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
   {
     name: 'copy_room_link',
@@ -115,19 +153,40 @@ export const TOOL_DEFINITIONS: ToolDefinition[] = [
       type: 'object',
       properties: {
         room: ROOM_ARG,
-        as: { type: 'string', enum: ['participant', 'moderator'], default: 'participant' },
+        as: {
+          type: 'string',
+          enum: ['participant', 'moderator'],
+          default: 'participant',
+        },
       },
       required: ['room'],
       additionalProperties: false,
     },
-    annotations: { title: 'Copy a room link', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: {
+      title: 'Copy a room link',
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
   {
     name: 'forget_room',
     title: 'Forget a Briefing room',
     description: 'Remove a room from this computer\'s list. Its links keep working for whoever has them; a moderator key not yet opened in a browser is lost. Ask the user before forgetting a room.',
-    inputSchema: { type: 'object', properties: { room: ROOM_ARG }, required: ['room'], additionalProperties: false },
-    annotations: { title: 'Forget a Briefing room', readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+    inputSchema: {
+      type: 'object',
+      properties: { room: ROOM_ARG },
+      required: ['room'],
+      additionalProperties: false,
+    },
+    annotations: {
+      title: 'Forget a Briefing room',
+      readOnlyHint: false,
+      destructiveHint: true,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
   },
 ]
 
@@ -135,16 +194,38 @@ export class ToolError extends Error {}
 
 function text(message: string, structuredContent?: Record<string, unknown>): ToolResult {
   return structuredContent
-    ? { content: [{ type: 'text', text: message }], structuredContent }
-    : { content: [{ type: 'text', text: message }] }
+    ? {
+        content: [
+          { type: 'text', text: message },
+        ],
+        structuredContent,
+      }
+    : {
+        content: [
+          { type: 'text', text: message },
+        ],
+      }
 }
 
 function participantLink(room: StoredRoom) {
-  return roomLinkUrl({ instance: room.instance, room: room.room, secret: room.secret, mode: room.mode, ref: REF })
+  return roomLinkUrl({
+    instance: room.instance,
+    room: room.room,
+    secret: room.secret,
+    mode: room.mode,
+    ref: REF,
+  })
 }
 
 function moderatorLink(room: StoredRoom) {
-  return roomLinkUrl({ instance: room.instance, room: room.room, secret: room.secret, moderatorKey: room.moderatorKey, mode: room.mode, ref: REF })
+  return roomLinkUrl({
+    instance: room.instance,
+    room: room.room,
+    secret: room.secret,
+    moderatorKey: room.moderatorKey,
+    mode: room.mode,
+    ref: REF,
+  })
 }
 
 function optionalString(args: Record<string, unknown>, key: string, max = 200): string | undefined {
@@ -187,39 +268,60 @@ export function createTools(config: ToolsConfig) {
       room: room.room,
       title: room.title,
       moderated: !!room.moderatorKey,
+      quantumSafe: isQuantumSecret(room.secret),
       mode: room.mode,
       created: room.created,
-      ...(shareLinks ? { participantLink: participantLink(room) } : {}),
+      ...(shareLinks
+        ? {
+            participantLink: participantLink(room),
+          }
+        : {}),
     }
   }
 
   const handlers: Record<string, (args: Record<string, unknown>) => Promise<ToolResult>> = {
     async create_room(args) {
       const title = optionalString(args, 'title')
-      const moderated = args.moderated == null ? true : args.moderated
+      const moderated = args.moderated ?? true
       if (typeof moderated !== 'boolean')
         throw new ToolError('"moderated" must be true or false')
+      const quantumSafe = args.quantumSafe ?? false
+      if (typeof quantumSafe !== 'boolean')
+        throw new ToolError('"quantumSafe" must be true or false')
       const mode = oneOf(args, 'mode', ['video', 'chat'] as const) ?? 'video'
-      const key = moderated ? await newExportedModeratorKey() : undefined
+      const key = moderated
+        ? await newExportedModeratorKey()
+        : undefined
       const room: StoredRoom = {
         // A random name: the server sees it, the title it never learns
         room: roomNameFromTitle(),
-        ...(title ? { title } : {}),
+        ...(title
+          ? { title }
+          : {}),
         instance: config.instance,
-        secret: newLinkSecret(key?.keyHash),
-        ...(key ? { moderatorKey: key.exported } : {}),
+        secret: newLinkSecret(key?.keyHash, { quantum: quantumSafe }),
+        ...(key
+          ? { moderatorKey: key.exported }
+          : {}),
         mode,
         created: now().toISOString(),
       }
       await store.add(room)
       const lines = [
-        `Created ${moderated ? 'moderated ' : ''}Briefing ${mode === 'chat' ? 'chat ' : ''}room "${room.room}"${title ? ` (${title})` : ''}.`,
+        `Created ${moderated ? 'moderated ' : ''}Briefing ${mode === 'chat'
+          ? 'chat '
+          : ''}room "${room.room}"${title
+          ? ` (${title})`
+          : ''}.`,
         shareLinks
           ? `Participant link for invitations: ${participantLink(room)}`
           : 'The user keeps links out of the assistant: use copy_room_link to put the participant link on their clipboard.',
         moderated
           ? 'The moderator link stays on this computer. The user joins as moderator with open_room; the first opening also stores the moderator key in their browser.'
           : 'Everybody with the link joins as an equal participant.',
+        ...(quantumSafe
+          ? ['The room is quantum-safe: only current browsers can join (Chrome, Edge, Safari, Firefox from version 128).']
+          : []),
       ]
       return text(lines.join('\n'), summary(room))
     },
@@ -229,11 +331,25 @@ export function createTools(config: ToolsConfig) {
       if (!rooms.length)
         return text('No Briefing rooms on this computer yet.', { rooms: [] })
       const lines = rooms.map((r) => {
-        const parts = [`- ${r.room}`, r.title ? `"${r.title}"` : undefined, r.moderatorKey ? 'moderated' : undefined, r.mode === 'chat' ? 'chat' : undefined, `created ${r.created.slice(0, 10)}`]
+        const parts = [
+          `- ${r.room}`,
+          r.title
+            ? `"${r.title}"`
+            : undefined,
+          r.moderatorKey ? 'moderated' : undefined,
+          r.mode === 'chat'
+            ? 'chat'
+            : undefined,
+          `created ${r.created.slice(0, 10)}`,
+        ]
         const line = parts.filter(Boolean).join(', ')
-        return shareLinks ? `${line}: ${participantLink(r)}` : line
+        return shareLinks
+          ? `${line}: ${participantLink(r)}`
+          : line
       })
-      return text(lines.join('\n'), { rooms: rooms.map(summary) })
+      return text(lines.join('\n'), {
+        rooms: rooms.map(summary),
+      })
     },
 
     async get_room_link(args) {
@@ -249,7 +365,9 @@ export function createTools(config: ToolsConfig) {
       const as = oneOf(args, 'as', ['moderator', 'participant'] as const) ?? (room.moderatorKey ? 'moderator' : 'participant')
       if (as === 'moderator' && !room.moderatorKey)
         throw new ToolError(`"${room.room}" is not moderated; open it as participant.`)
-      await system.openUrl(as === 'moderator' ? moderatorLink(room) : participantLink(room))
+      await system.openUrl(as === 'moderator'
+        ? moderatorLink(room)
+        : participantLink(room))
       return text(`Opened "${room.room}" in the browser as ${as}.`)
     },
 
@@ -258,7 +376,9 @@ export function createTools(config: ToolsConfig) {
       const as = oneOf(args, 'as', ['moderator', 'participant'] as const) ?? 'participant'
       if (as === 'moderator' && !room.moderatorKey)
         throw new ToolError(`"${room.room}" is not moderated and has no moderator link.`)
-      await system.copyText(as === 'moderator' ? moderatorLink(room) : participantLink(room))
+      await system.copyText(as === 'moderator'
+        ? moderatorLink(room)
+        : participantLink(room))
       return text(as === 'moderator'
         ? `The moderator link of "${room.room}" is on the clipboard. It gives full control of the room: only for the user or a co-moderator.`
         : `The participant link of "${room.room}" is on the clipboard.`)
@@ -276,18 +396,37 @@ export function createTools(config: ToolsConfig) {
 
     async call(name: string, args: unknown): Promise<ToolResult> {
       const handler = handlers[name]
-      if (!handler)
-        return { content: [{ type: 'text', text: `Unknown tool "${name}"` }], isError: true }
-      if (args != null && (typeof args !== 'object' || Array.isArray(args)))
-        return { content: [{ type: 'text', text: 'Arguments must be an object' }], isError: true }
+      if (!handler) {
+        return {
+          content: [
+            { type: 'text', text: `Unknown tool "${name}"` },
+          ],
+          isError: true,
+        }
+      }
+      if (args != null && (typeof args !== 'object' || Array.isArray(args))) {
+        return {
+          content: [
+            { type: 'text', text: 'Arguments must be an object' },
+          ],
+          isError: true,
+        }
+      }
       try {
         return await handler((args ?? {}) as Record<string, unknown>)
       }
       catch (err) {
         const message = err instanceof ToolError
           ? err.message
-          : `Failed: ${err instanceof Error ? err.message : String(err)}`
-        return { content: [{ type: 'text', text: message }], isError: true }
+          : `Failed: ${err instanceof Error
+            ? err.message
+            : String(err)}`
+        return {
+          content: [
+            { type: 'text', text: message },
+          ],
+          isError: true,
+        }
       }
     },
   }

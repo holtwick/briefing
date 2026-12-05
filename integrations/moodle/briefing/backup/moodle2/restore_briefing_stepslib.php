@@ -53,6 +53,8 @@ class restore_briefing_activity_structure_step extends restore_activity_structur
         $data->course = $this->get_courseid();
         $data->moderated = empty($data->moderated) ? 0 : 1;
         $data->roommode = ($data->roommode ?? 'video') === 'chat' ? 'chat' : 'video';
+        // An unknown service (from a newer version) or none: the site default.
+        $data->service = in_array($data->service ?? null, \mod_briefing\local\services::ALL, true) ? $data->service : null;
         briefing_new_room($data);
         $data->timemodified = time();
 

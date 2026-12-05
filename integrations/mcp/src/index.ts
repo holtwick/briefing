@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import process from 'node:process'
 import { createInterface } from 'node:readline'
 import { normalizeInstance } from '@briefing/sdk/room-link'
 import { createMcpHandler } from './server'
@@ -33,7 +34,9 @@ function flag(value: string | undefined, fallback: boolean): boolean {
 
 function setting(value: string | undefined): string | undefined {
   // An unfilled placeholder from a client that does not substitute it
-  return value && !value.startsWith('${') ? value : undefined
+  return value && !value.startsWith('${')
+    ? value
+    : undefined
 }
 
 let instance: string

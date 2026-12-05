@@ -13,13 +13,14 @@ use OCA\Briefing\AppInfo\Application;
 use OCA\Briefing\Db\Room;
 use OCA\Briefing\Db\RoomMapper;
 use OCA\Briefing\Service\BriefingLink;
+use OCA\Briefing\Service\ServiceCards;
+use OCA\Briefing\Service\Services;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\RedirectResponse;
 use OCP\AppFramework\Http\TemplateResponse;
-use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IRequest;
@@ -39,7 +40,7 @@ class PageController extends Controller {
 		private RoomMapper $rooms,
 		private IUserSession $session,
 		private IGroupManager $groups,
-		private IAppConfig $config,
+		private Services $services,
 		private IURLGenerator $urls,
 		private IL10N $l,
 	) {
@@ -51,21 +52,28 @@ class PageController extends Controller {
 	public function index(): TemplateResponse {
 		$user = $this->user();
 		$uid = $user->getUID();
-		$instance = $this->instance();
 		$groups = $this->groupsOf($user);
+		$available = $this->services->available();
+		$cards = ServiceCards::all($this->l, $this->services->customUrl());
+		$color = $this->services->roomColor();
 		$list = [];
 		foreach ($this->rooms->findVisible($uid, array_keys($groups)) as $room) {
 			$own = $room->getOwnerUid() === $uid;
+			$instance = $this->services->url($room->getService());
 			$key = $room->getModeratorKey();
-			$participant = BriefingLink::url($instance, $room->getRoom(), $room->getSecret(), null, $room->getMode(), BriefingLink::REF);
+			$participant = BriefingLink::url($instance, $room->getRoom(), $room->getSecret(), null, $room->getMode(), BriefingLink::REF, $color);
 			$list[] = [
 				'id' => $room->getId(),
 				'title' => $room->getTitle(),
 				'own' => $own,
 				'moderated' => (bool)$key,
+				// No column: the choice is the mark in the room's secret
+				'quantum' => BriefingLink::isQuantum((string)$room->getSecret()),
 				'group' => $room->getGroupId() ? ($groups[$room->getGroupId()] ?? $room->getGroupId()) : null,
+				// Where the room opens, shown when there is more than one place
+				'host' => count($available) > 1 ? ServiceCards::host($instance) : null,
 				'join' => $own && $key
-					? BriefingLink::url($instance, $room->getRoom(), $room->getSecret(), $key, $room->getMode(), BriefingLink::REF)
+					? BriefingLink::url($instance, $room->getRoom(), $room->getSecret(), $key, $room->getMode(), BriefingLink::REF, $color)
 					: $participant,
 				// Only the owner hands out links; group members find the room here
 				'guest' => $own ? $participant : null,
@@ -77,13 +85,16 @@ class PageController extends Controller {
 		return new TemplateResponse(Application::APP_ID, 'index', [
 			'rooms' => $list,
 			'groups' => $groups,
-			'instance' => $instance,
+			'services' => array_intersect_key($cards, array_flip($available)),
+			'service' => $available[0],
+			'host' => ServiceCards::host($this->services->url(null)),
 			'createUrl' => $this->urls->linkToRoute('briefing.page.create'),
 		]);
 	}
 
 	#[NoAdminRequired]
-	public function create(string $title = '', string $moderated = '', string $mode = 'video', string $groupId = ''): RedirectResponse {
+	public function create(string $title = '', string $moderated = '', string $mode = 'video', string $groupId = '',
+			string $service = '', string $quantum = ''): RedirectResponse {
 		$user = $this->user();
 		$title = trim($title) !== '' ? mb_substr(trim($title), 0, 255) : $this->l->t('Video room');
 		$groupId = array_key_exists($groupId, $this->groupsOf($user)) ? $groupId : null;
@@ -94,14 +105,16 @@ class PageController extends Controller {
 		$room->setRoom(BriefingLink::roomName($title));
 		$room->setMode($mode === 'chat' ? 'chat' : 'video');
 		$room->setGroupId($groupId);
+		$available = $this->services->available();
+		$room->setService(in_array($service, $available, true) ? $service : $available[0]);
 		$room->setCreatedAt(time());
 		if ($moderated !== '') {
 			$key = BriefingLink::newModeratorKey();
 			$room->setModeratorKey($key['key']);
-			$room->setSecret(BriefingLink::newSecret($key['hash']));
+			$room->setSecret(BriefingLink::newSecret($key['hash'], $quantum !== ''));
 		} else {
 			$room->setModeratorKey(null);
-			$room->setSecret(BriefingLink::newSecret());
+			$room->setSecret(BriefingLink::newSecret(null, $quantum !== ''));
 		}
 		$this->rooms->insert($room);
 		return $this->toIndex();
@@ -133,10 +146,6 @@ class PageController extends Controller {
 		}
 		asort($out);
 		return $out;
-	}
-
-	private function instance(): string {
-		return BriefingLink::instance($this->config->getValueString(Application::APP_ID, Application::CONFIG_INSTANCE));
 	}
 
 	private function toIndex(): RedirectResponse {

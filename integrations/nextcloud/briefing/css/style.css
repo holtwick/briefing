@@ -63,3 +63,156 @@
 .briefing__room-actions form {
 	margin: 0;
 }
+
+/* Service choice: cards in the admin setting and the room form */
+
+.briefing-services {
+	position: relative;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: calc(var(--default-grid-baseline) * 2);
+	margin: calc(var(--default-grid-baseline) * 3) 0;
+	max-width: 52rem;
+}
+
+.briefing-services--compact {
+	grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+	margin: 0;
+	max-width: none;
+}
+
+/* Radio, card and URL field become cells of the grid; the field takes a whole row */
+.briefing-services__item {
+	display: contents;
+}
+
+.briefing-services__radio {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+}
+
+.briefing-services__card {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--default-grid-baseline) * 0.5);
+	padding: calc(var(--default-grid-baseline) * 3);
+	border: 2px solid var(--color-border);
+	border-radius: var(--border-radius-large);
+	cursor: pointer;
+	line-height: 1.4;
+}
+
+.briefing-services__card:hover {
+	border-color: var(--color-primary-element-light-hover, var(--color-border-dark));
+	background-color: var(--color-background-hover);
+}
+
+.briefing-services__radio:checked + .briefing-services__card {
+	border-color: var(--color-primary-element);
+	background-color: var(--color-primary-element-light);
+}
+
+.briefing-services__radio:focus-visible + .briefing-services__card {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+.briefing-services__host {
+	font-family: var(--font-face-monospace, monospace);
+	font-size: 0.9em;
+}
+
+.briefing-services__text {
+	color: var(--color-text-maxcontrast);
+}
+
+.briefing-services__url {
+	grid-column: 1 / -1;
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--default-grid-baseline) * 1);
+}
+
+.briefing-services__url input {
+	width: 100%;
+	max-width: 40rem;
+}
+
+.briefing-services__radio:not(:checked) ~ .briefing-services__url {
+	display: none;
+}
+
+.briefing__label {
+	align-self: start;
+	padding-top: calc(var(--default-grid-baseline) * 3);
+}
+
+.briefing-admin__check {
+	margin-bottom: calc(var(--default-grid-baseline) * 3);
+}
+
+.briefing-admin__error {
+	color: var(--color-error-text, var(--color-error));
+	font-weight: bold;
+}
+
+/* Room color in the admin setting */
+
+.briefing-colors {
+	margin: calc(var(--default-grid-baseline) * 2) 0 calc(var(--default-grid-baseline) * 4);
+}
+
+.briefing-colors p {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--default-grid-baseline) * 2);
+	min-height: 44px;
+}
+
+/* Theme color and own color as the same small swatch; #briefing outranks Nextcloud's input styles */
+.briefing-colors__swatch,
+#briefing .briefing-colors input[type=color] {
+	box-sizing: border-box;
+	width: 32px;
+	height: 24px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: 1px solid var(--color-border-dark);
+	border-radius: var(--border-radius);
+	overflow: hidden;
+}
+
+#briefing .briefing-colors input[type=color] {
+	-webkit-appearance: none;
+	appearance: none;
+	background: none;
+	cursor: pointer;
+}
+
+#briefing .briefing-colors input[type=color]::-webkit-color-swatch-wrapper {
+	padding: 0;
+}
+
+#briefing .briefing-colors input[type=color]::-webkit-color-swatch {
+	border: none;
+	border-radius: 0;
+}
+
+#briefing .briefing-colors input[type=color]::-moz-color-swatch {
+	border: none;
+	border-radius: 0;
+}
+
+#briefing .briefing-colors input[type=color]:focus-visible {
+	outline: 2px solid var(--color-main-text);
+	outline-offset: 2px;
+}
+
+/* The picker only matters for the own color */
+.briefing-colors__own .radio:not(:checked) ~ input[type=color] {
+	opacity: 0.5;
+}

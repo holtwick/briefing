@@ -38,7 +38,7 @@ class backup_briefing_activity_structure_step extends backup_activity_structure_
      */
     protected function define_structure() {
         $briefing = new backup_nested_element('briefing', ['id'], [
-            'name', 'intro', 'introformat', 'moderated', 'roommode', 'timecreated', 'timemodified',
+            'name', 'intro', 'introformat', 'moderated', 'roommode', 'service', 'timecreated', 'timemodified',
         ]);
         $briefing->set_source_table('briefing', ['id' => backup::VAR_ACTIVITYID]);
         $briefing->annotate_files('mod_briefing', 'intro', null);

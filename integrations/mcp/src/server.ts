@@ -8,12 +8,17 @@ import type { Tools } from './tools'
  */
 
 /** Newest first; the client's version is taken when it is one of these */
-export const PROTOCOL_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05']
+export const PROTOCOL_VERSIONS = [
+  '2025-11-25',
+  '2025-06-18',
+  '2025-03-26',
+  '2024-11-05',
+]
 
 export const SERVER_INFO = {
   name: 'briefing',
   title: 'Briefing',
-  version: '1.0.1',
+  version: '1.1.0',
 }
 
 const INSTRUCTIONS = [
@@ -41,7 +46,11 @@ const METHOD_NOT_FOUND = -32601
 const INVALID_PARAMS = -32602
 
 function error(id: JsonRpcResponse['id'], code: number, message: string): JsonRpcResponse {
-  return { jsonrpc: '2.0', id, error: { code, message } }
+  return {
+    jsonrpc: '2.0',
+    id,
+    error: { code, message },
+  }
 }
 
 /** One answer per request; `undefined` for notifications, which are never answered */
@@ -60,8 +69,12 @@ export function createMcpHandler(tools: Tools) {
       case 'initialize': {
         const requested = req.params?.protocolVersion
         return ok({
-          protocolVersion: PROTOCOL_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSIONS[0],
-          capabilities: { tools: { listChanged: false } },
+          protocolVersion: PROTOCOL_VERSIONS.includes(requested)
+            ? requested
+            : PROTOCOL_VERSIONS[0],
+          capabilities: {
+            tools: { listChanged: false },
+          },
           serverInfo: SERVER_INFO,
           instructions: INSTRUCTIONS,
         })
@@ -97,7 +110,9 @@ export function createMcpHandler(tools: Tools) {
     // Batches were dropped from MCP in 2025-06-18; answered one by one for older clients
     if (Array.isArray(message)) {
       const answers = (await Promise.all(message.map(handle))).filter(Boolean)
-      return answers.length ? JSON.stringify(answers) : undefined
+      return answers.length
+        ? JSON.stringify(answers)
+        : undefined
     }
     const answer = await handle(message)
     return answer && JSON.stringify(answer)

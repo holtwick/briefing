@@ -1,6 +1,7 @@
 import { chmod, mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import process from 'node:process'
 
 /**
  * The rooms made on this computer, in one JSON file only the user can read:
@@ -104,7 +105,13 @@ export function createRoomStore(path: string) {
     },
 
     add(room: StoredRoom): Promise<void> {
-      return update(rooms => ({ rooms: [...rooms.filter(r => r.room !== room.room), room], result: undefined }))
+      return update(rooms => ({
+        rooms: [
+          ...rooms.filter(r => r.room !== room.room),
+          room,
+        ],
+        result: undefined,
+      }))
     },
 
     /** `true` if there was such a room */

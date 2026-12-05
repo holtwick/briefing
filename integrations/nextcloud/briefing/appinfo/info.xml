@@ -18,7 +18,7 @@ Briefing brings secure video calls into Nextcloud. Create a room, share it with 
 - **End-to-end encrypted**: audio, video, chat and files go directly between the participants. The room key stays in the browsers; the server only brokers the connection and cannot read anything.
 - **Nothing is recorded**: there is no recording and no storage of calls on any server.
 - **Moderated rooms**: as owner you join as moderator, give roles, mute and remove participants. Roles are signed in your browser, not granted by a server.
-- **No call backend to run**: no TURN or media server setup in Nextcloud. Rooms open on the official instance brie.fi or on your own Briefing installation.
+- **No call backend to run**: no TURN or media server setup in Nextcloud. Rooms open on the official instance brie.fi, on group.brie.fi for calls with more people, or on your own Briefing installation.
 - **Chat rooms too**: start a room as video call or as chat only.
 
 ### How it works
@@ -33,7 +33,7 @@ The app stores per room only its name, owner, group and the link parts. It sends
 
 ### For administrators
 
-Under *Administration settings > Additional settings > Briefing* you choose the Briefing instance: empty for the official one, or the URL of your own installation including its room path.
+Under *Administration settings > Briefing* you choose where new rooms open: brie.fi, group.brie.fi for larger groups, or your own Briefing installation. Users can pick another one for each room, unless you turn that off.
 ]]></description>
     <description lang="de"><![CDATA[**Videoräume für Ihre Teams mit zwei Klicks - ohne eigenen Call-Server.**
 
@@ -44,7 +44,7 @@ Briefing bringt sichere Videoanrufe in Nextcloud. Raum anlegen, mit einer Gruppe
 - **Ende-zu-Ende-verschlüsselt**: Ton, Bild, Chat und Dateien gehen direkt zwischen den Teilnehmenden. Der Raumschlüssel bleibt in den Browsern; der Server vermittelt nur die Verbindung und kann nichts mitlesen.
 - **Keine Aufzeichnung**: Gespräche werden auf keinem Server aufgezeichnet oder gespeichert.
 - **Moderierte Räume**: Als Besitzer betreten Sie den Raum als Moderation, vergeben Rollen, schalten stumm und entfernen Teilnehmende. Rollen werden in Ihrem Browser signiert, nicht von einem Server vergeben.
-- **Kein Call-Backend nötig**: kein TURN- oder Medienserver in Nextcloud einzurichten. Räume öffnen auf der offiziellen Instanz brie.fi oder auf Ihrer eigenen Briefing-Installation.
+- **Kein Call-Backend nötig**: kein TURN- oder Medienserver in Nextcloud einzurichten. Räume öffnen auf der offiziellen Instanz brie.fi, auf group.brie.fi für Gespräche mit mehr Personen oder auf Ihrer eigenen Briefing-Installation.
 - **Auch als Chat**: Räume starten als Videoanruf oder nur als Chat.
 
 ### So geht's
@@ -59,9 +59,9 @@ Die App speichert pro Raum nur Name, Besitzer, Gruppe und die Teile des Links. S
 
 ### Für Administratoren
 
-Unter *Verwaltungseinstellungen > Zusätzliche Einstellungen > Briefing* wählen Sie die Briefing-Instanz: leer für die offizielle, sonst die URL Ihrer eigenen Installation inklusive Raumpfad.
+Unter *Verwaltungseinstellungen > Briefing* wählen Sie, wo neue Räume öffnen: brie.fi, group.brie.fi für größere Gruppen oder Ihre eigene Briefing-Installation. Nutzer können für jeden Raum einen anderen Dienst wählen, sofern Sie das nicht abschalten.
 ]]></description>
-    <version>1.0.1</version>
+    <version>1.1.0</version>
     <licence>AGPL-3.0-or-later</licence>
     <author mail="dirk.holtwick@gmail.com" homepage="https://about.brie.fi/?ref=nextcloud">Dirk Holtwick</author>
     <namespace>Briefing</namespace>
@@ -71,6 +71,7 @@ Unter *Verwaltungseinstellungen > Zusätzliche Einstellungen > Briefing* wählen
     <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/1-hero.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/2-call.png</screenshot>
     <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/3-nextcloud.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/4-admin.png</screenshot>
     <dependencies>
         <php min-version="8.1"/>
         <lib>openssl</lib>
@@ -78,6 +79,7 @@ Unter *Verwaltungseinstellungen > Zusätzliche Einstellungen > Briefing* wählen
     </dependencies>
     <settings>
         <admin>OCA\Briefing\Settings\Admin</admin>
+        <admin-section>OCA\Briefing\Settings\AdminSection</admin-section>
     </settings>
     <navigations>
         <navigation>

@@ -2,7 +2,7 @@ import type { SystemActions } from './system'
 import { mkdtemp, readFile, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { exportedModeratorKeyHash, parseModeratedSecret, parseRoomFragment } from '@briefing/sdk/room-link'
+import { exportedModeratorKeyHash, isQuantumSecret, parseModeratedSecret, parseRoomFragment } from '@briefing/sdk/room-link'
 import { createRoomStore } from './store'
 import { createTools, REF, TOOL_DEFINITIONS } from './tools'
 
@@ -15,7 +15,13 @@ async function setup(shareLinks = true) {
     openUrl: async (url) => { opened.push(url) },
     copyText: async (text) => { copied.push(text) },
   }
-  const tools = createTools({ instance: 'https://brie.fi/ng/', shareLinks, store, system, now: () => new Date('2026-11-22T10:00:00Z') })
+  const tools = createTools({
+    instance: 'https://brie.fi/ng/',
+    shareLinks,
+    store,
+    system,
+    now: () => new Date('2026-11-22T10:00:00Z'),
+  })
   return { tools, store, opened, copied }
 }
 
@@ -69,11 +75,26 @@ describe('tools', () => {
     expect((await tools.call('open_room', { room: room!.room, as: 'moderator' })).isError).toBe(true)
   })
 
+  it('creates a quantum-safe room only when asked', async () => {
+    const { tools, store } = await setup()
+    await tools.call('create_room', {})
+    const result = await tools.call('create_room', { quantumSafe: true })
+    const rooms = await store.list()
+    expect(rooms.map(r => isQuantumSecret(r.secret)).sort()).toEqual([false, true])
+    const safe = rooms.find(r => isQuantumSecret(r.secret))!
+    // The mark ends the random part, the moderator key hash follows
+    expect(safe.secret).toMatch(/^[\w-]{43}\.q\.m[\w-]{22}$/)
+    expect((result.structuredContent as any).quantumSafe).toBe(true)
+    expect((await tools.call('create_room', { quantumSafe: 'yes' })).isError).toBe(true)
+  })
+
   it('rejects bad arguments', async () => {
     const { tools } = await setup()
     expect((await tools.call('create_room', { moderated: 'yes' })).isError).toBe(true)
     expect((await tools.call('create_room', { mode: 'audio' })).isError).toBe(true)
-    expect((await tools.call('create_room', { title: 'x'.repeat(201) })).isError).toBe(true)
+    expect((await tools.call('create_room', {
+      title: 'x'.repeat(201),
+    })).isError).toBe(true)
     expect((await tools.call('create_room', [])).isError).toBe(true)
     expect((await tools.call('get_room_link', {})).isError).toBe(true)
     expect((await tools.call('get_room_link', { room: 'nope' })).isError).toBe(true)
