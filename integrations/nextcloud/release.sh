@@ -39,15 +39,29 @@ if ! grep -q "^## $version\$" "$here/$app/CHANGELOG.md"; then
   echo "CHANGELOG.md has no heading '## $version' (the store requires it)" >&2
   exit 1
 fi
-# The store's image proxy (usercontent.apps.nextcloud.com) keeps an image per
-# URL for good, also a "File not found". Only a new URL shows a new screenshot,
-# so every release carries its version in the screenshot URLs.
-stale="$(grep '<screenshot>' "$here/$app/appinfo/info.xml" | grep -v "?v=$version</screenshot>" || true)"
-if [ -n "$stale" ]; then
-  echo "Screenshot URLs without ?v=$version in appinfo/info.xml:" >&2
-  echo "$stale" >&2
-  exit 1
-fi
+# The store's image proxy (usercontent.apps.nextcloud.com) fetches an image per
+# URL once and never again after it succeeded. A screenshot changed under a file
+# name the public repo ever had would stay old in the store, so a new picture
+# needs a new file name. Each screenshot must exist here and, where the public
+# repo had its name before, with the same content in every commit.
+screenshots_path="integrations/nextcloud/screenshots"
+for name in $(sed -n 's:.*<screenshot>.*/screenshots/\([^<?]*\)</screenshot>.*:\1:p' "$here/$app/appinfo/info.xml"); do
+  file="$here/screenshots/$name"
+  if [ ! -f "$file" ]; then
+    echo "Screenshot listed in appinfo/info.xml is missing: $file" >&2
+    exit 1
+  fi
+  if [ -d "$repo/.git" ]; then
+    blob="$(git hash-object "$file")"
+    for old in $(git -C "$repo" log --all --no-abbrev --raw --format= -- "$screenshots_path/$name" | awk '{ print $4 }' | sort -u); do
+      [ "$old" = "$blob" ] && continue
+      case "$old" in *[!0]*) ;; *) continue ;; esac # all zeros: deleted in that commit
+      echo "Screenshot $name differs from a version the public repo had before." >&2
+      echo "The store's image proxy keeps the old picture under that URL; give the new one a new file name." >&2
+      exit 1
+    done
+  fi
+done
 if [ ! -f "$key" ]; then
   echo "Private key not found: $key (set BRIEFING_NEXTCLOUD_KEY)" >&2
   exit 1

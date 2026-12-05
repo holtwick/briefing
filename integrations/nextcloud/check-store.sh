@@ -49,12 +49,12 @@ else
   status=1
 fi
 
-# Screenshots as the store page shows them, through its image proxy. It keeps an
-# image per URL for good, a "File not found" as well.
+# Screenshots as the store page shows them, through its image proxy. It answers
+# "File not found" until its sync job has fetched a new URL.
 while read -r shot; do
   [ -n "$shot" ] || continue
   if curl -fsS -m 60 -o "$tmp/shot" "$shot" && file -b "$tmp/shot" | grep -q 'image data'; then
-    echo "OK    screenshot $(printf '%s' "${shot##*/}" | openssl base64 -d -A 2>/dev/null || echo "$shot")"
+    echo "OK    screenshot $(printf '%s' "${shot##*/}" | tr '_-' '/+' | openssl base64 -d -A 2>/dev/null || echo "$shot")"
   else
     echo "FAIL  screenshot not delivered as an image: $shot" >&2
     status=1

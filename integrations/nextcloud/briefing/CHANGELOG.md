@@ -2,6 +2,12 @@
 
 All notable changes to the Briefing app for Nextcloud. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); the version heading must match `appinfo/info.xml`.
 
+## 1.1.2
+
+### Fixed
+
+- The app store shows the screenshots again, with the current room list (service choice) and the administration settings.
+
 ## 1.1.1
 
 ### Fixed
