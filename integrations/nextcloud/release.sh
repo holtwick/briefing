@@ -39,6 +39,15 @@ if ! grep -q "^## $version\$" "$here/$app/CHANGELOG.md"; then
   echo "CHANGELOG.md has no heading '## $version' (the store requires it)" >&2
   exit 1
 fi
+# The store's image proxy (usercontent.apps.nextcloud.com) keeps an image per
+# URL for good, also a "File not found". Only a new URL shows a new screenshot,
+# so every release carries its version in the screenshot URLs.
+stale="$(grep '<screenshot>' "$here/$app/appinfo/info.xml" | grep -v "?v=$version</screenshot>" || true)"
+if [ -n "$stale" ]; then
+  echo "Screenshot URLs without ?v=$version in appinfo/info.xml:" >&2
+  echo "$stale" >&2
+  exit 1
+fi
 if [ ! -f "$key" ]; then
   echo "Private key not found: $key (set BRIEFING_NEXTCLOUD_KEY)" >&2
   exit 1
