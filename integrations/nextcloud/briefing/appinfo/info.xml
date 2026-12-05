@@ -61,17 +61,17 @@ Die App speichert pro Raum nur Name, Besitzer, Gruppe und die Teile des Links. S
 
 Unter *Verwaltungseinstellungen > Briefing* wählen Sie, wo neue Räume öffnen: brie.fi, group.brie.fi für größere Gruppen oder Ihre eigene Briefing-Installation. Nutzer können für jeden Raum einen anderen Dienst wählen, sofern Sie das nicht abschalten.
 ]]></description>
-    <version>1.1.1</version>
+    <version>1.1.2</version>
     <licence>AGPL-3.0-or-later</licence>
     <author mail="dirk.holtwick@gmail.com" homepage="https://about.brie.fi/?ref=nextcloud">Dirk Holtwick</author>
     <namespace>Briefing</namespace>
     <category>social</category>
     <website>https://about.brie.fi/?ref=nextcloud</website>
     <bugs>https://github.com/holtwick/briefing/issues</bugs>
-    <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/1-hero.png?v=1.1.1</screenshot>
-    <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/2-call.png?v=1.1.1</screenshot>
-    <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/3-nextcloud.png?v=1.1.1</screenshot>
-    <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/4-admin.png?v=1.1.1</screenshot>
+    <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/1-hero.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/2-call.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/3-rooms.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/holtwick/briefing/master/integrations/nextcloud/screenshots/4-admin-settings.png</screenshot>
     <dependencies>
         <php min-version="8.1"/>
         <lib>openssl</lib>
