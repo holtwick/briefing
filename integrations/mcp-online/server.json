@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.holtwick/briefing-online",
+  "title": "Briefing (online)",
+  "description": "Create end-to-end encrypted Briefing video rooms and invitations, links made by brie.fi.",
+  "websiteUrl": "https://brie.fi",
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://brie.fi/_mcp"
+    }
+  ]
+}

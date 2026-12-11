@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "briefing": {
+      "type": "http",
+      "url": "https://brie.fi/_mcp"
+    }
+  }
+}

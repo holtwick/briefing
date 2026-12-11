@@ -1,0 +1,19 @@
+{
+  "name": "briefing-video-chat-online",
+  "displayName": "Briefing Video Chat (online)",
+  "version": "1.0.0",
+  "description": "Create end-to-end encrypted Briefing video and chat rooms and put the invitation link into emails and calendar events. The brie.fi server makes the room links and stores none of them.",
+  "author": {
+    "name": "Dirk Holtwick",
+    "url": "https://holtwick.de"
+  },
+  "homepage": "https://brie.fi",
+  "repository": "https://github.com/holtwick/briefing",
+  "license": "MIT",
+  "keywords": ["video", "meeting", "video-chat", "end-to-end-encryption", "privacy"],
+  "icon": "./.claude-plugin/icon.png",
+  "documentationUrl": "https://github.com/holtwick/briefing/tree/master/integrations/mcp-online",
+  "supportUrl": "https://github.com/holtwick/briefing/issues",
+  "privacyPolicyUrl": "https://brie.fi/ng/_privacy",
+  "termsOfServiceUrl": "https://brie.fi/ng/_terms"
+}
