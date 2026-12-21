@@ -1,4 +1,15 @@
 {
+  "error": {
+    "ask_to_send_error": "Si è verificato un errore. Aiutaci a risolverlo consentendoci di ricevere i dettagli. Questa opzione è disponibile anche nelle impostazioni. Grazie!",
+    "send_allow": "Consenti",
+    "send_deny": "Nega"
+  },
+  "main": {
+    "action_restart_video": "Clicca per avviare il video",
+    "connection_wait": "In attesa di connessione",
+    "security_info": "Se la persona che vedi qui conferma di vedere lo stesso ID, la connessione è sicura:",
+    "video_muted": "Hai disattivato il video"
+  },
   "settings": {
     "audio": "Sorgente audio",
     "background": "Sfondo",

@@ -1,4 +1,15 @@
 {
+  "error": {
+    "ask_to_send_error": "发生了错误。请允许我们接收错误详情，帮助我们修复问题。此选项也可在设置中找到。谢谢！",
+    "send_allow": "允许",
+    "send_deny": "拒绝"
+  },
+  "main": {
+    "action_restart_video": "点击开始视频",
+    "connection_wait": "正在等待连接",
+    "security_info": "如果您在这里看到的人确认看到相同的 ID，则说明您的连接是安全的：",
+    "video_muted": "您已关闭视频"
+  },
   "settings": {
     "audio": "音频来源",
     "background": "背景",

@@ -1,4 +1,15 @@
 {
+  "error": {
+    "ask_to_send_error": "Bir hata oluştu. Ayrıntıları bize göndermemize izin vererek hatayı düzeltmemize yardımcı olun. Bu seçenek ayarlarda da bulunur. Teşekkürler!",
+    "send_allow": "İzin ver",
+    "send_deny": "Reddet"
+  },
+  "main": {
+    "action_restart_video": "Videoyu başlatmak için tıklayın",
+    "connection_wait": "Bağlantı bekleniyor",
+    "security_info": "Burada gördüğünüz kişi aynı kimliği gördüğünü onaylarsa güvenli şekilde bağlandınız:",
+    "video_muted": "Videoyu kapattınız"
+  },
   "settings": {
     "audio": "Ses Kaynağı",
     "background": "Arkaplan",

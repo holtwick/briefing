@@ -1,4 +1,15 @@
 {
+  "error": {
+    "ask_to_send_error": "Une erreur s'est produite. Aidez-nous à la corriger en nous autorisant à recevoir les détails. Cette option est également disponible dans les paramètres. Merci !",
+    "send_allow": "Autoriser",
+    "send_deny": "Refuser"
+  },
+  "main": {
+    "action_restart_video": "Cliquez pour démarrer la vidéo",
+    "connection_wait": "En attente de connexion",
+    "security_info": "Si la personne que vous voyez ici confirme voir le même ID, vous êtes connecté en toute sécurité :",
+    "video_muted": "Vous avez désactivé la vidéo"
+  },
   "settings": {
     "audio": "Source audio",
     "background": "Contexte",
